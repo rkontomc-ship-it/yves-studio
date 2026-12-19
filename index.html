@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,44 +30,44 @@
 <body>
 <header>
   <h1>👑 YVES Games</h1>
-  <p>Aktualne wartości petów</p>
+  <p>Current pet values</p>
   <div class="top-actions">
-    <button id="loginBtn">Panel administratora</button>
-    <button id="logoutBtn" class="hidden">Wyloguj</button>
-    <button id="addBtn" class="primary hidden">＋ Dodaj peta</button>
+    <button id="loginBtn">Admin Panel</button>
+    <button id="logoutBtn" class="hidden">Log out</button>
+    <button id="addBtn" class="primary hidden">＋ Add Pet</button>
   </div>
 </header>
 <main>
-  <div class="toolbar"><input id="search" placeholder="Szukaj peta..." autocomplete="off"><button id="refreshBtn">Odśwież</button></div>
-  <div id="status">Ładowanie...</div>
+  <div class="toolbar"><input id="search" placeholder="Search for a pet..." autocomplete="off"><button id="refreshBtn">Refresh</button></div>
+  <div id="status">Loading...</div>
   <section id="pets" class="grid"></section>
 </main>
 <footer>👑 Yves Games · Fan-made value list</footer>
 
 <div class="modal-backdrop" id="loginModal">
   <div class="modal">
-    <h2>Logowanie administratora</h2>
+    <h2>Admin Login</h2>
     <div class="form-grid">
       <label>Email<input id="email" type="email" autocomplete="username" placeholder="admin@email.com"></label>
-      <label>Hasło<input id="password" type="password" autocomplete="current-password" placeholder="Hasło"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Password"></label>
     </div>
-    <p class="notice">Konto administratora musi być wcześniej utworzone w Supabase. Rejestracja publiczna jest wyłączona.</p>
-    <div class="modal-actions"><button data-close="loginModal">Anuluj</button><button id="doLogin" class="primary">Zaloguj</button></div>
+    <p class="notice">The admin account must already exist in Supabase. Public registration is disabled.</p>
+    <div class="modal-actions"><button data-close="loginModal">Cancel</button><button id="doLogin" class="primary">Log In</button></div>
   </div>
 </div>
 
 <div class="modal-backdrop" id="petModal">
   <div class="modal">
-    <h2 id="petModalTitle">Dodaj peta</h2>
+    <h2 id="petModalTitle">Add Pet</h2>
     <div class="form-grid">
-      <label>Nazwa peta<input id="petName" maxlength="80" placeholder="Np. Huge Rainbow Unicorn"></label>
-      <label>Normal<input id="normal" placeholder="Np. 500mln albo N/A"></label>
-      <label>Gold<input id="gold" placeholder="Np. 600mln albo N/A"></label>
-      <label>Rainbow<input id="rainbow" placeholder="Np. 800mln albo N/A"></label>
-      <label>Zdjęcie peta<input id="petImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <label>Pet Name<input id="petName" maxlength="80" placeholder="e.g. Huge Rainbow Unicorn"></label>
+      <label>Normal<input id="normal" placeholder="e.g. 500m or N/A"></label>
+      <label>Gold<input id="gold" placeholder="e.g. 600m or N/A"></label>
+      <label>Rainbow<input id="rainbow" placeholder="e.g. 800m or N/A"></label>
+      <label>Pet Image<input id="petImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </div>
-    <p class="notice">Zdjęcie jest opcjonalne. Maksymalny rozmiar: 5 MB.</p>
-    <div class="modal-actions"><button data-close="petModal">Anuluj</button><button id="savePet" class="primary">Zapisz peta</button></div>
+    <p class="notice">The image is optional. Maximum file size: 5 MB.</p>
+    <div class="modal-actions"><button data-close="petModal">Cancel</button><button id="savePet" class="primary">Save Pet</button></div>
   </div>
 </div>
 
@@ -99,7 +99,7 @@
     const {data,error} = await supabase.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
     isAdmin=!!data && !error;
     updateAdminUI();
-    if(user && !isAdmin) setStatus('To konto nie ma uprawnień administratora.',true);
+    if(user && !isAdmin) setStatus('This account does not have administrator permissions.',true);
   }
   function updateAdminUI(){
     $('loginBtn').classList.toggle('hidden',isAdmin);
@@ -111,7 +111,7 @@
     const q=$('search').value.trim().toLowerCase();
     const shown=petsCache.filter(p=>p.name.toLowerCase().includes(q));
     const root=$('pets'); root.innerHTML='';
-    if(!shown.length){root.innerHTML='<div class="empty">Nie znaleziono petów. Administrator może dodać pierwszego peta.</div>';return;}
+    if(!shown.length){root.innerHTML='<div class="empty">No pets found. An administrator can add the first pet.</div>';return;}
     for(const p of shown){
       const card=document.createElement('article');card.className='card';
       if(p.image_url){const img=document.createElement('img');img.className='pet-image';img.src=p.image_url;img.alt=p.name;card.append(img);}
@@ -127,8 +127,8 @@
       card.append(prices);
       if(isAdmin){
         const actions=document.createElement('div');actions.className='admin-actions';
-        const edit=document.createElement('button');edit.textContent='Edytuj';edit.onclick=()=>openEdit(p);
-        const del=document.createElement('button');del.textContent='Usuń';del.className='danger';del.onclick=()=>deletePet(p);
+        const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>openEdit(p);
+        const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=()=>deletePet(p);
         actions.append(edit,del);card.append(actions);
       }
       root.append(card);
@@ -136,20 +136,20 @@
   }
 
   async function loadPets(){
-    setStatus('Ładowanie petów...');
+    setStatus('Loading pets...');
     const {data,error}=await supabase.from('pets').select('*').order('name');
-    if(error){setStatus('Nie udało się pobrać petów. Sprawdź konfigurację Supabase.',true);console.error(error);return;}
-    petsCache=data||[];renderPets();setStatus(`Liczba petów: ${petsCache.length}`);
+    if(error){setStatus('Could not load pets. Check the Supabase configuration.',true);console.error(error);return;}
+    petsCache=data||[];renderPets();setStatus(`Number of pets: ${petsCache.length}`);
   }
 
   $('loginBtn').onclick=()=>showModal('loginModal');
   $('doLogin').onclick=async()=>{
     const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error){setStatus('Logowanie nieudane: '+error.message,true);return;}
+    if(error){setStatus('Login failed: '+error.message,true);return;}
     hideModal('loginModal');await checkAdmin();await loadPets();
   };
-  $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();await checkAdmin();renderPets();setStatus('Wylogowano.');};
-  $('addBtn').onclick=()=>{editingId=null;$('petModalTitle').textContent='Dodaj peta';clearPetForm();showModal('petModal');};
+  $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();await checkAdmin();renderPets();setStatus('Logged out.');};
+  $('addBtn').onclick=()=>{editingId=null;$('petModalTitle').textContent='Add Pet';clearPetForm();showModal('petModal');};
   $('refreshBtn').onclick=loadPets;
   $('search').oninput=renderPets;
 
@@ -157,24 +157,24 @@
     ['petName','normal','gold','rainbow'].forEach(id=>$(id).value='');$('petImage').value='';
   }
   function openEdit(p){
-    editingId=p.id;$('petModalTitle').textContent='Edytuj peta';
+    editingId=p.id;$('petModalTitle').textContent='Edit peta';
     $('petName').value=p.name;$('normal').value=p.normal_value||'';
     $('gold').value=p.gold_value||'';$('rainbow').value=p.rainbow_value||'';
     $('petImage').value='';showModal('petModal');
   }
 
   $('savePet').onclick=async()=>{
-    if(!isAdmin){setStatus('Brak uprawnień.',true);return;}
+    if(!isAdmin){setStatus('You do not have permission.',true);return;}
     const name=$('petName').value.trim();
-    if(!name){setStatus('Wpisz nazwę peta.',true);return;}
+    if(!name){setStatus('Enter the pet name.',true);return;}
     let imageUrl=null;
     const file=$('petImage').files[0];
     if(file){
-      if(file.size>5*1024*1024){setStatus('Zdjęcie jest za duże. Maksymalnie 5 MB.',true);return;}
+      if(file.size>5*1024*1024){setStatus('The image is too large. Maximum size is 5 MB.',true);return;}
       const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
       const path=`${crypto.randomUUID()}.${ext}`;
       const {error:uploadError}=await supabase.storage.from('pet-images').upload(path,file,{upsert:false});
-      if(uploadError){setStatus('Nie udało się wysłać zdjęcia: '+uploadError.message,true);return;}
+      if(uploadError){setStatus('Could not upload the image: '+uploadError.message,true);return;}
       imageUrl=supabase.storage.from('pet-images').getPublicUrl(path).data.publicUrl;
     }
     const record={name,normal_value:$('normal').value.trim()||'N/A',gold_value:$('gold').value.trim()||'N/A',rainbow_value:$('rainbow').value.trim()||'N/A'};
@@ -182,14 +182,14 @@
     let result;
     if(editingId) result=await supabase.from('pets').update(record).eq('id',editingId);
     else result=await supabase.from('pets').insert(record);
-    if(result.error){setStatus('Nie udało się zapisać: '+result.error.message,true);return;}
+    if(result.error){setStatus('Could not save: '+result.error.message,true);return;}
     hideModal('petModal');clearPetForm();await loadPets();
   };
 
   async function deletePet(p){
-    if(!confirm(`Na pewno usunąć ${p.name}?`))return;
+    if(!confirm(`Are you sure you want to delete ${p.name}?`))return;
     const {error}=await supabase.from('pets').delete().eq('id',p.id);
-    if(error){setStatus('Nie udało się usunąć: '+error.message,true);return;}
+    if(error){setStatus('Could not delete: '+error.message,true);return;}
     await loadPets();
   }
 
